@@ -1,5 +1,7 @@
 # TickTock Widget
 
+[![Maven Central](https://img.shields.io/maven-central/v/com.alimuzaffar.lib/ticktock?label=Maven%20Central)](https://central.sonatype.com/artifact/com.alimuzaffar.lib/ticktock)
+
 A ring that counts down or up to a time, with text in the middle, for Jetpack Compose and for XML
 layouts.
 
@@ -12,13 +14,15 @@ layouts.
 
 ## Setup
 
+Add the one that fits your app:
+
 ```kotlin
 dependencies {
-    // Jetpack Compose
-    implementation("com.alimuzaffar.lib:ticktock-compose:2.0.0")
+    // For Jetpack Compose
+    implementation("com.alimuzaffar.lib:ticktock-compose:2.0.1")
 
-    // XML layouts
-    implementation("com.alimuzaffar.lib:ticktock:2.0.0")
+    // Or for XML layouts
+    implementation("com.alimuzaffar.lib:ticktock:2.0.1")
 }
 ```
 
