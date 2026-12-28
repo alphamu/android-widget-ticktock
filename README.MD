@@ -3,7 +3,7 @@
 A ring that counts down or up to a time, with text in the middle, for Jetpack Compose and for XML
 layouts.
 
-![TickTock Widget](https://i.giphy.com/Pdx51JBf5f90A.gif)
+![Two countdowns and two clocks](docs/demo.gif)
 
 - One turn of the ring every minute, or one turn for the whole time.
 - Shows any text you want, made as large as fits in the ring.
