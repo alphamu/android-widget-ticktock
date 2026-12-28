@@ -1,134 +1,148 @@
-[![Build Status](https://travis-ci.org/BCGDV-ASIA/android-widget-ticktock.svg?branch=master)](https://travis-ci.org/BCGDV-ASIA/android-widget-ticktock) 
-[![Download](https://api.bintray.com/packages/bcgdv/android/ticktock/images/download.svg)](https://bintray.com/bcgdv/android/ticktock/_latestVersion) 
-[![Android Arsenal](https://img.shields.io/badge/Android%20Arsenal-TickTock%20Widget-brightgreen.svg?style=flat)](http://android-arsenal.com/details/1/3556) 
-
 # TickTock Widget
 
-This is a circular widget that can be used to display a count down timer or a count up timer.
+A ring that counts down or up to a time, with text in the middle, for Jetpack Compose and for XML
+layouts.
 
-![TickTock Widget](http://i.giphy.com/Pdx51JBf5f90A.gif)
+![Two countdowns and two clocks](docs/demo.gif)
 
-## How to include
+- One turn of the ring every minute, or one turn for the whole time.
+- Shows any text you want, made as large as fits in the ring.
+- Only draws when something visibly changes, and does nothing at all while it is not visible.
+- Works on Android 6.0 (API 23) and later.
 
-```groovy
-compile 'com.bcgdv.asia.lib:ticktock:1.3'
+## Setup
+
+```kotlin
+dependencies {
+    // Jetpack Compose
+    implementation("com.alimuzaffar.lib:ticktock-compose:2.0.0")
+
+    // XML layouts
+    implementation("com.alimuzaffar.lib:ticktock:2.0.0")
+}
 ```
 
-## Usage
+You do not need to `exclude` anything. The library for XML layouts only needs the Kotlin standard
+library, the one for Compose also needs Compose UI. Neither is part of these libraries, they are
+only listed as dependencies. Gradle adds a single copy of each to your app, in the newest version
+that anything in the app asks for.
+
+## Compose
+
+```kotlin
+val end = rememberSaveable { System.currentTimeMillis() + 5 * 60_000 }
+
+TickTock(
+    endTime = end,
+    text = { remaining -> DateUtils.formatElapsedTime(remaining / 1000) },
+)
+```
+
+| Parameter | | Default |
+| --- | --- | --- |
+| `endTime` | when the countdown ends, as in `System.currentTimeMillis()` | |
+| `startTime` | makes the ring take the time from here to `endTime` for one turn | one turn every minute |
+| `isRunning` | `false` stops the ring and the text, `true` continues with the time left until `endTime` | `true` |
+| `isCounterClockwise` | the dot moves counterclockwise and the ring fills, instead of emptying | `false` |
+| `text` | returns the text for the remaining milliseconds | no text |
+| `textStyle` | | the color of the filled ring |
+| `isTextFitted` | make the text as large as fits in the ring | `true` |
+| `fillRingColor`, `emptyRingColor`, `middleColor` | | blue, white, transparent |
+| `ringThickness`, `dotRadius` | | `3.dp`, `6.dp` |
+
+In UI tests the ring only moves while `mainClock.autoAdvance` is `false`, like any endless
+animation, so that tests do not wait for the end of the countdown.
+
+## XML
 
 ```xml
-    <com.bcgdv.asia.lib.ticktock.TickTockView
-        android:layout_width="200dp"
-        android:layout_height="200dp"
-        android:layout_marginTop="16dp"
-        android:layout_gravity="center_horizontal"
-		app:tickAutoFitText="true"
-        app:tickMiddleColor="#333333"
-        app:tickMoveCounterClockwise="true"
-        app:tickTextColor="#CCCCCC"
-        app:tickDotRadius="6dp"
-        app:tickEmptyRingColor="@android:color/white"
-        app:tickFillRingColor="@color/colorPrimary"
-        app:tickRingThickness="3dp" />
+<com.alimuzaffar.lib.widgets.TickTockView
+    android:id="@+id/countdown"
+    android:layout_width="200dp"
+    android:layout_height="200dp"
+    app:tickCircleDuration="total_time"
+    app:tickMiddleColor="#333333"
+    app:tickTextColor="#CCCCCC" />
 ```
 
-- `tickCircleDuration` - `minute|total_time` the circle completes a full circle every minute or the total time different between startTime and endTime. Default `minute`.
-- `tickAutoFitText` - `boolean` default `true`. The text will be automatically resized to fit in the available space.
-- `tickText` - Optional `String` static text to display in the middle.
-- `tickTextColor` - Optional `color`
-- `tickTextSize` - Optional `dimension` text size if `tickAutoFitText` is not used.
-- `tickMiddleColor` - Optional `color` the color of the center of the color. Color transparent by default.
-- `tickFillRingColor` - Optional `color` the color of the ring when filled. Color white by default.
-- `tickEmptyRingColor` - Optional `color` the color of the ring when empty. Color blue by default.
-- `tickRingThickness` - Optional `dimension` the tickness of the ring in DIP. 3dp by default.
-- `tickDotRadius` - Optional `dimension` the radious in DIP of the dot. 6dp by default.
-- `tickMoveCounterClockwise` Optional `boolean` false by default.
+| Attribute | | Default |
+| --- | --- | --- |
+| `tickCircleDuration` | `minute` for one turn every minute, `total_time` for one turn from start to end | `minute` |
+| `tickMoveCounterClockwise` | the dot moves counterclockwise and the ring fills, instead of emptying | `false` |
+| `tickText` | text to show if there is no listener | |
+| `tickTextColor` | | blue |
+| `tickAutoFitText` | make the text as large as fits in the ring | `true` |
+| `tickTextSize` | text size if `tickAutoFitText` is `false` | 80 pixels |
+| `tickFillRingColor`, `tickEmptyRingColor` | | blue, white |
+| `tickMiddleColor` | | transparent |
+| `tickRingThickness`, `tickDotRadius` | | `3dp`, `6dp` |
 
-```java
-public void onCreate(Bundle savedInstanceState) {
-...
-    mCountDown = (TickTockView) findViewById(R.id.view_ticktock_countdown);
-    mCountUp = (TickTockView) findViewById(R.id.view_ticktock_countup);
-    if (mCountDown != null) {
-        mCountDown.setOnTickListener(new TickTockView.OnTickListener() {
-            @Override
-            public String getText(long timeRemaining) {
-                int seconds = (int) (timeRemaining / 1000) % 60;
-                int minutes = (int) ((timeRemaining / (1000 * 60)) % 60);
-                int hours = (int) ((timeRemaining / (1000 * 60 * 60)) % 24);
-                int days = (int) (timeRemaining / (1000 * 60 * 60 * 24));
-                boolean hasDays = days > 0;
-                return String.format("%1$02d%4$s %2$02d%5$s %3$02d%6$s",
-                        hasDays ? days : hours,
-                        hasDays ? hours : minutes,
-                        hasDays ? minutes : seconds,
-                        hasDays ? "d" : "h",
-                        hasDays ? "h" : "m",
-                        hasDays ? "m" : "s");
-            }
-        });
-    }
-
-    if (mCountUp != null) {
-        mCountUp.setOnTickListener(new TickTockView.OnTickListener() {
-            SimpleDateFormat format = new SimpleDateFormat("hh:mm:ss");
-            Date date = new Date();
-            @Override
-            public String getText(long timeRemaining) {
-                date.setTime(System.currentTimeMillis());
-                return format.format(date);
-            }
-        });
-    }
-...
+```kotlin
+override fun onStart() {
+    super.onStart()
+    countdown.setOnTickListener { remaining -> DateUtils.formatElapsedTime(remaining / 1000) }
+    countdown.start(startTime, endTime) // Calendars. Leave out startTime for one turn a minute.
 }
 
-@Override
-protected void onStart() {
-    super.onStart();
-    Calendar end = Calendar.getInstance();
-    end.add(Calendar.MINUTE, 4);
-    end.add(Calendar.SECOND, 5);
-
-    Calendar start = Calendar.getInstance();
-    start.add(Calendar.MINUTE, -1);
-    if (mCountDown != null) {
-        mCountDown.start(start, end);
-    }
-
-    Calendar c2= Calendar.getInstance();
-    c2.add(Calendar.HOUR, 2);
-    c2.set(Calendar.MINUTE, 0);
-    c2.set(Calendar.SECOND, 0);
-    c2.set(Calendar.MILLISECOND, 0);
-    if (mCountUp != null) {
-        mCountUp.start(c2);
-    }
-}
-
-@Override
-protected void onStop() {
-    super.onStop();
-    mCountDown.stop();
-    mCountUp.stop();
+override fun onStop() {
+    super.onStop()
+    countdown.stop()
 }
 ```
 
-## Known Issues
+To count up, show something else than the remaining time, such as the time of day or
+`total - remaining`, and set `tickMoveCounterClockwise`.
 
-- Please report any through GitHub issue tracker.
+## Good to know
 
-License
-=======
+- The time left is worked out once, when the countdown starts. If the clock of the device is changed
+  after that, the countdown goes on as before.
+- Your function for the text is called for every frame while the ring moves visibly, as it does with
+  one turn a minute, and otherwise ten times a second. Nothing is measured or drawn again until it
+  returns another text.
+- Screen readers read the text, or the remaining time if there is none, when the user moves to the
+  widget. They do not announce every change.
+- When animations are turned off in the system settings, the ring moves once a second.
+- The ring turns the same way in right to left languages, like the hands of a clock.
 
-    Licensed under the Apache License, Version 2.0 (the "License");
-    you may not use this file except in compliance with the License.
-    You may obtain a copy of the License at
+## Upgrading from 1.x
 
-    http://www.apache.org/licenses/LICENSE-2.0
+- The library is now `com.alimuzaffar.lib:ticktock`. In layouts and imports, replace the old package
+  name of `TickTockView` with `com.alimuzaffar.lib.widgets`.
+- The minimum is now API 23, it was 15. AppCompat is no longer needed.
+- `wrap_content` gives a ring with a radius of 100dp, or a square if the other side is fixed. It used
+  to take all available space.
+- The ring fits inside the padding, and inside the height as well as the width.
+- The listener is not called while the view is not visible. It is called right away when the view
+  becomes visible again. For slow rings it is called ten times a second instead of about 60.
+- Fitted text is fitted again when its length changes or when it becomes too wide. Short text such as
+  `5` no longer gets higher than the ring, other text is a little smaller, and a thick ring leaves
+  less space.
+- Text is centered by the height of its digits. Text with letters such as `g` used to be too low.
+- A half transparent `tickMiddleColor` shows what is behind the view, no longer the colors of the ring.
+- `stop()` leaves the ring as it is when `tickCircleDuration` is `total_time`.
+- `start(endTime)` always turns once a minute. It used to remember the start time of an earlier
+  `start(startTime, endTime)` that had not been stopped.
+- `start` throws a `NullPointerException` for `null`, it was an `IllegalArgumentException`.
 
-    Unless required by applicable law or agreed to in writing, software
-    distributed under the License is distributed on an "AS IS" BASIS,
-    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-    See the License for the specific language governing permissions and
-    limitations under the License.
+## Building
+
+`./gradlew :app:installDebug` installs the demo app, which shows the Compose and the XML version.
+
+`./gradlew test` also saves pictures of the widgets to `build/frames` in `ticktock` and
+`ticktock-compose`. `./gradlew publishToMavenLocal` publishes to your machine, and
+`./gradlew publishToMavenCentral` to Maven Central, which needs
+[credentials and a signing key](https://vanniktech.github.io/gradle-maven-publish-plugin/central/).
+
+## More widgets
+
+These share a Maven group and can be used together in one app.
+
+- [AnimatedEditText](https://github.com/alphamu/AnimatedEditText): text fields that animate the text as you type.
+- [PinEntryEditText](https://github.com/alphamu/PinEntryEditText): a field for PINs and one-time codes.
+- [FanMenu](https://github.com/alphamu/android-widget-fanmenu): a menu that opens like a fan.
+- [ConnectPattern](https://github.com/alphamu/android-widget-connectpattern): dots to connect, like a lock screen pattern.
+
+## License
+
+Licensed under the [Apache License, Version 2.0](LICENSE).
